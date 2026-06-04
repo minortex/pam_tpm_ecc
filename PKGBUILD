@@ -10,8 +10,10 @@ depends=(
   'gcc-libs'
   'glibc'
   'tpm2-tss>=4.0'
-  'tpm2-abrmd'
   'pam'
+)
+optdepends=(
+  'tpm2-abrmd'
 )
 makedepends=(
   'cargo'
