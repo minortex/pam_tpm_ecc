@@ -2,8 +2,7 @@ use std::convert::{TryFrom, TryInto};
 use std::str::FromStr;
 
 use thiserror::Error;
-use tss_esapi::constants::response_code::Tss2ResponseCodeKind;
-use tss_esapi::constants::{StartupType, StructureTag};
+use tss_esapi::constants::StructureTag;
 use tss_esapi::handles::TpmHandle;
 use tss_esapi::interface_types::algorithm::HashingAlgorithm;
 use tss_esapi::interface_types::resource_handles::Hierarchy;
@@ -53,15 +52,6 @@ pub fn sign_challenge(
     })?;
     let mut context =
         Context::new(tcti_name).map_err(|source| tpm_operation_error("Context::new", source))?;
-
-    match context.startup(StartupType::Clear) {
-        Ok(()) => {}
-        Err(TssError::Tss2Error(code)) if code.kind() == Some(Tss2ResponseCodeKind::Initialize) => {
-        }
-        Err(source) => {
-            return Err(tpm_operation_error("Startup", source));
-        }
-    }
 
     let tpm_handle = TpmHandle::try_from(key_handle)
         .map_err(|source| tpm_operation_error("TpmHandle::try_from", source))?;
